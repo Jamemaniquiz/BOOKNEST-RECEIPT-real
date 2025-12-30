@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookNest - Order Invoice</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 4px 12px rgba(255, 217, 61, 0.3);
+            border: 3px solid #ffd93d;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: bold;
+            color: #ffd93d;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .invoice-info h2 {
+            color: #ffd93d;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .invoice-info .date {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            margin: 30px 40px;
+            border: 3px solid #0f4c75;
+            padding: 20px;
+            background: #e8f4f8;
+            border-radius: 8px;
+        }
+
+        .warning-title {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .warning-title::before {
+            content: "⚠️";
+            font-size: 18px;
+        }
+
+        .warning-text {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Order Details Section */
+        .order-details {
+            margin: 30px 40px;
+        }
+
+        .order-details-header {
+            background: linear-gradient(135deg, #0f4c75 0%, #1b262c 100%);
+            color: #ffd93d;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .order-details-header::before {
+            content: "📚";
+        }
+
+        /* Table */
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 3px solid #0f4c75;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .order-table thead {
+            background: #3282b8;
+            color: white;
+        }
+
+        .order-table th {
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .order-table tbody tr {
+            border-bottom: 1px solid #ddd;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .order-table tbody tr:hover {
+            background: #f0f8ff;
+        }
+
+        .order-table td {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .editable {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: #3282b8;
+            background: #f0f8ff;
+        }
+
+        .price-cell {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-add {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+
+        /* Total Section */
+        .total-section {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffc720 100%);
+            margin: 30px 40px;
+            padding: 40px;
+            border: 5px solid #0f4c75;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .total-header {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1b262c;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .total-header::before,
+        .total-header::after {
+            content: "💰";
+        }
+
+        .books-total {
+            font-size: 18px;
+            color: #1b262c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .shipping-fee {
+            font-size: 16px;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .shipping-editable {
+            background: #fff;
+            border: 2px solid #0f4c75;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            margin-left: 10px;
+            text-align: center;
+            width: 150px;
+        }
+
+        .shipping-editable:focus {
+            outline: none;
+            border-color: #3282b8;
+        }
+
+        .grand-total {
+            background: #0f4c75;
+            color: #ffd93d;
+            padding: 20px;
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .pay-notice {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .pay-notice::before,
+        .pay-notice::after {
+            content: "!";
+            margin: 0 5px;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            padding: 20px 40px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-print {
+            background: #3282b8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-print:hover {
+            background: #0f4c75;
+            transform: scale(1.05);
+        }
+
+        @media print {
+            .btn-add, .btn-delete, .btn-print, .footer-actions, .action-buttons {
+                display: none !important;
+            }
+
+            .editable {
+                border: none;
+                background: transparent;
+            }
+
+            body {
+                background: white;
+            }
+        }
+
+        .screenshot-mode .btn-add,
+        .screenshot-mode .btn-delete,
+        .screenshot-mode .btn-print,
+        .screenshot-mode .footer-actions,
+        .screenshot-mode .action-buttons {
+            display: none !important;
+        }
+
+        .screenshot-mode .editable,
+        .screenshot-mode textarea.editable {
+            border: none !important;
+            background: transparent !important;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-left {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo-container {
+                width: 60px;
+                height: 60px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .invoice-info {
+                text-align: center;
+                margin-top: 15px;
+            }
+
+            .order-table {
+                font-size: 12px;
+            }
+
+            .editable {
+                font-size: 12px;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="image.png">
+                </div>
+                <h1>BOOKNEST</h1>
+            </div>
+            <div class="invoice-info">
+                <h2>ORDER INVOICE</h2>
+                <div class="date">DATE: <span id="current-date"></span></div>
+            </div>
+        </div>
+
+        <!-- Warning Box -->
+        <div class="warning-box">
+            <div class="warning-title">
+                Please be reminded that cancellations or changes to orders are not allowed once the invoice has been issued.
+            </div>
+            <div class="warning-text">
+                Kindly note that we sell pre-loved books unless stated otherwise. These may show signs of wear such as foxing, tanning, or minor water damage. We encourage you to check the product video or request additional photos before confirming your order.
+            </div>
+        </div>
+
+        <!-- Order Details -->
+        <div class="order-details">
+            <div class="order-details-header">
+                ORDER DETAILS
+            </div>
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>TITLE</th>
+                        <th>FORMAT</th>
+                        <th>QTY</th>
+                        <th>PRICE</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="order-items">
+                    <tr data-row="1">
+                        <td><input type="text" class="editable" value="AMERICANAH" onchange="calculateTotal()"></td>
+                        <td><input type="text" class="editable" value="PB" onchange="calculateTotal()"></td>
+                        <td><input type="number" class="editable" value="1" min="1" onchange="calculateTotal()"></td>
+                        <td><input type="number" class="editable price-input" value="250" min="0" onchange="calculateTotal()"></td>
+                        <td class="action-buttons">
+                            <button class="btn-delete" onclick="deleteRow(this)">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="btn-add" onclick="addRow()">+ Add Book</button>
+        </div>
+
+        <!-- Total Section -->
+        <div class="total-section">
+            <div class="total-header">
+                TOTAL AMOUNT TO PAY
+            </div>
+            <div class="books-total">
+                Books Total: ₱<span id="books-total">250.00</span>
+            </div>
+            <div class="shipping-fee">
+                Shipping Fee: 
+                <input type="number" id="shipping-fee" class="shipping-editable" value="0" min="0" onchange="calculateTotal()" placeholder="Enter amount">
+            </div>
+            <div class="grand-total" id="grand-total-display">
+                ₱ 250.00
+            </div>
+            <div class="pay-notice">
+                PAY THIS EXACT AMOUNT
+            </div>
+        </div>
+
+        <!-- Payment Method and Shipment Info -->
+        <div style="display: flex; gap: 20px; margin: 30px 40px; flex-wrap: wrap;">
+            <!-- Payment Method -->
+            <div style="flex: 1; min-width: 300px; background: linear-gradient(135deg, #e8f8f5 0%, #d5f4e6 100%); border: 3px solid #27ae60; padding: 30px; text-align: center; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                <div style="font-size: 20px; font-weight: bold; color: #27ae60; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    💳 PAYMENT METHOD
+                </div>
+                <div style="margin: 20px 0;">
+                    <div style="background: #007bff; color: white; width: 80px; height: 80px; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);">
+                        G
+                    </div>
+                </div>
+                <div style="font-size: 24px; font-weight: bold; color: #1b262c; margin-top: 15px;">
+                    <input type="text" id="payment-number" class="editable" value="09764097987" style="width: 100%; font-size: 20px; text-align: center; font-weight: bold; border-color: #27ae60;">
+                </div>
+            </div>
+
+            <!-- Needed for Shipment -->
+            <div style="flex: 1; min-width: 300px; background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%); border: 3px solid #f39c12; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                <div style="font-size: 20px; font-weight: bold; color: #d68910; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                    📦 NEEDED FOR SHIPMENT
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; color: #d68910; display: block; margin-bottom: 5px;">NAME:</label>
+                    <input type="text" class="editable" placeholder="Enter customer name" style="width: 100%; border-color: #f39c12;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; color: #d68910; display: block; margin-bottom: 5px;">ADDRESS:</label>
+                    <textarea class="editable" placeholder="Enter shipping address" style="width: 100%; min-height: 60px; resize: vertical; border-color: #f39c12;"></textarea>
+                </div>
+                <div>
+                    <label style="font-weight: bold; color: #d68910; display: block; margin-bottom: 5px;">PHONE:</label>
+                    <input type="text" class="editable" placeholder="Enter phone number" style="width: 100%; border-color: #f39c12;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Important Reminders -->
+        <div style="margin: 30px 40px; background: linear-gradient(135deg, #1b262c 0%, #0f4c75 100%); border: 5px solid #ffd93d; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);">
+            <div style="text-align: center; font-size: 24px; font-weight: bold; color: #ffd93d; margin-bottom: 25px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                📌 IMPORTANT REMINDERS
+            </div>
+            <div style="color: white; line-height: 1.8;">
+                <p style="margin-bottom: 12px;">• <strong style="color: #ffd93d;">Strictly NO CANCELLATION or CHANGING of orders once the invoice has been issued.</strong></p>
+                <p style="margin-bottom: 12px;">• Payment deadline: within 24 hours of receiving your invoice. Prompt payments are highly appreciated!</p>
+                <p style="margin-bottom: 12px;">• Late payments: A ₱10 fee per day will be charged for overdue payments. Unpaid orders may be marked as joyjoy minor.</p>
+                <p style="margin-bottom: 12px;">• If you wish to have your books shipped, please send a message.</p>
+                <p style="margin-bottom: 12px;">• 📦 Shipping days: Friday, Saturday, or Sunday only.</p>
+                <p style="margin-bottom: 12px;">• Books may be stored for up to one (1) month from the date of purchase. Unclaimed or unshipped books after this period will be forfeited / donated with no refund.</p>
+                <p style="margin-bottom: 0;">• The seller is not responsible for any damages (such as foxing, tanning, discoloration, or wear) that may occur if books are stored (piling) for an extended time.</p>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="footer-actions">
+            <button class="btn-print" onclick="captureReceipt()">📸 Save as Image</button>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        function setCurrentDate() {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const date = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('current-date').textContent = date;
+        }
+
+        // Calculate total
+        function calculateTotal() {
+            const rows = document.querySelectorAll('#order-items tr');
+            let booksTotal = 0;
+
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('input[type="number"]:not(.price-input)').value) || 0;
+                const price = parseFloat(row.querySelector('.price-input').value) || 0;
+                booksTotal += qty * price;
+            });
+
+            const shippingFee = parseFloat(document.getElementById('shipping-fee').value) || 0;
+            const grandTotal = booksTotal + shippingFee;
+
+            document.getElementById('books-total').textContent = booksTotal.toFixed(2);
+            
+            // Update grand total display based on shipping fee
+            const grandTotalDisplay = document.getElementById('grand-total-display');
+            if (shippingFee > 0) {
+                grandTotalDisplay.innerHTML = `₱ ${booksTotal.toFixed(2)} + ${shippingFee.toFixed(2)} SF<br><span style="font-size: 24px; color: #FFD700;">Total: ₱ ${grandTotal.toFixed(2)}</span>`;
+            } else {
+                grandTotalDisplay.innerHTML = `₱ ${booksTotal.toFixed(2)} + SF`;
+            }
+        }
+
+        // Add new row
+        function addRow() {
+            const tbody = document.getElementById('order-items');
+            const newRow = document.createElement('tr');
+            const rowCount = tbody.children.length + 1;
+            
+            newRow.setAttribute('data-row', rowCount);
+            newRow.innerHTML = `
+                <td><input type="text" class="editable" value="New Book Title" onchange="calculateTotal()"></td>
+                <td><input type="text" class="editable" value="PB" onchange="calculateTotal()"></td>
+                <td><input type="number" class="editable" value="1" min="1" onchange="calculateTotal()"></td>
+                <td><input type="number" class="editable price-input" value="0" min="0" onchange="calculateTotal()"></td>
+                <td class="action-buttons">
+                    <button class="btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+            `;
+            
+            tbody.appendChild(newRow);
+            calculateTotal();
+        }
+
+        // Delete row
+        function deleteRow(button) {
+            const row = button.closest('tr');
+            const tbody = document.getElementById('order-items');
+            
+            if (tbody.children.length > 1) {
+                row.remove();
+                calculateTotal();
+            } else {
+                alert('You must have at least one book in the order!');
+            }
+        }
+
+        // Initialize
+        setCurrentDate();
+        calculateTotal();
+
+        // Capture receipt as image
+        async function captureReceipt() {
+            const container = document.querySelector('.container');
+            
+            // Add screenshot mode class to hide buttons and borders
+            container.classList.add('screenshot-mode');
+            
+            try {
+                // Wait a moment for CSS changes to apply
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Capture the screenshot
+                const canvas = await html2canvas(container, {
+                    scale: 2, // Higher quality
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: true
+                });
+                
+                // Convert to blob and download
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    const date = new Date().toISOString().slice(0, 10);
+                    link.download = `BookNest_Receipt_${date}.png`;
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                });
+                
+            } catch (error) {
+                console.error('Error capturing screenshot:', error);
+                alert('Error capturing receipt. Please try again.');
+            } finally {
+                // Remove screenshot mode class
+                container.classList.remove('screenshot-mode');
+            }
+        }
+    </script>
+</body>
+</html>
